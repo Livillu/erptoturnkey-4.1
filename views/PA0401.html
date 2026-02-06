@@ -1,0 +1,72 @@
+			<table style="width: 700px">
+		 		<tr>
+	                <td colspan="5" align="center" >電子發票證明聯</td>
+                </tr>
+                <tr>
+                    <td colspan="5" align="center">{{.invdate}}</td>
+                </tr>
+                <tr>
+                	<td colspan="4">
+                		發票號碼：{{.invno}}</div> <br>
+                		買　　方：{{.buyname}} <br>
+                		統一編號：{{.buyid}} <br>
+                		地　　址：{{.buyaddr}} <br>
+                	</td>
+                	<td></td>
+                </tr>
+		 	</table>
+	        <table id="dg" style="border: 1px solid; width: 700px" rules="all">
+	            <thead>
+	                <tr>
+	                    <th width="200">產品品名</th>
+	                    <th width="90">數量</th>
+	                    <th width="60">單價</th>
+	                    <th width="90">金額</th>
+	                    <th width="250">備註</th>
+	                </tr>
+	            </thead>
+	            <tbody>
+	            	{{.datacontex}}
+	            </tbody>
+	            <tfoot>
+					<tr>
+	                    <td colspan="3">銷售額合計</td>
+	                    <td align="right">{{.SalesAmount}}</td>
+	                    <td>營業人蓋統一發票專用章</td>
+	                </tr>
+					<tr>
+	                	<td colspan="3">
+	                		<table rules="all" style="width: 100%;margin: -1px">
+	                			<tr>
+	                				<td style="border:1px solid;width: 15%;text-align: center;">營業稅</td>
+	                				<td style="border:1px solid;width: 15%;text-align: center;">應稅</td>
+	                				<td style="border:1px solid;width: 10%;text-align: center;">
+	                					{{.Tax1}}
+	                				</td>
+	                				<td style="border:1px solid;width: 15%;text-align: center;">零稅率</td>
+	                				<td style="border:1px solid;width: 15%;text-align: center;">
+	                					{{.Tax2}}
+	                				</td>
+	                				<td style="border:1px solid;width: 15%;text-align: center;">免稅</td>
+	                				<td style="border:1px solid;width: 15%;text-align: center;">
+	                					{{.Tax3}}
+	                				</td>
+	                			</tr>
+	                		</table>
+	                	</td>
+	                	<td align="right">{{.TaxAmount}}</td>
+	                	<td rowspan="3">
+	                		賣　　方：{{.salename}} <br>
+	                		統一編號：{{.saleid}} <br>
+	                		地　　址：{{.saleaddr}} <br>
+	                	</td>
+	                </tr>
+	                <tr>
+	                	<td colspan="3">總計</td>
+	                	<td align="right">{{.TotalAmount}}</td>
+	                </tr>
+        			<tr>
+        				<td colspan="4">總計新台幣(中文大寫)：{{.CTaxAmount}}</td>
+        			</tr>
+	            </tfoot>
+	        </table>

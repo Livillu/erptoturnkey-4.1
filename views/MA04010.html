@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <link rel="stylesheet" type="text/css" href="/js/jquery/themes/default/easyui.css">
+    <link rel="stylesheet" type="text/css" href="/js/jquery/themes/icon.css">
+    <link rel="stylesheet" type="text/css" href="/js/jquery/themes/color.css">
+    <script type="text/javascript" src="/js/jquery/jquery.min.js"></script>
+    <script type="text/javascript" src="/js/jquery/jquery.easyui.min.js"></script>
+    <script type="text/javascript" src="/js/jquery/datagrid-detailview.js"></script>
+    <script type="text/javascript" src="/js/jquery/jquery-migrate-1.2.1.js"></script>
+    <script type="text/javascript" src="/js/jquery/jquery.jqprint-0.3.js"></script>
+    <title>B2B存證</title>
+</head>
+<body>
+	<table id="gridA0401" class="easyui-datagrid" title="A0401 平台存證開立發票" method="get" rownumbers="true" fitcolums="true" toolbar="#toolA0401" style="height: 600px">
+		<thead>
+			<tr>
+				<th field="InvoiceState" width="60">發票狀態</th>
+				<th field="InvoiceNumber" width="100">發票號碼</th>
+				<th field="InvoiceDate" width="90">發票日期</th>
+				<th field="Identifier" width="90">買方統編</th>
+				<th field="Name" width="180">買方名稱</th>
+				<th field="SalesAmount" width="90"></th>
+				<th field="TaxRate" width="90">稅率</th>
+				<th field="TaxAmount" width="90">稅額</th>
+				<th field="TotalAmount" width="90">發票金額</th>
+			</tr>
+		</thead>
+	</table>
+	<div id="toolA0401">
+		發票日期：<input id="st" class="easyui-datebox">
+		客戶統編：<input id="ct" class="easyui-textbox">
+		<a href="javascript:Searchget()" class="easyui-linkbutton" iconcls="icon-search" plain="true">查詢</a>
+		<a href="javascript:Searchsend()" class="easyui-linkbutton" iconcls="icon-edit" plain="true">上傳</a>
+	</div>
+	<div id="baddl" class="easyui-dialog" style="width: 770px; height: 600px;" title="發票內容" closed="false" buttons="#badbt" closable="false">
+		<div id="printlist">
+		 	<table style="width: 700px">
+		 		<tr>
+	                <td colspan="5" align="center" >電子發票證明聯</td>
+                </tr>
+                <tr>
+                    <td colspan="5" align="center">{{.invdate}}</td>
+                </tr>
+                <tr>
+                	<td colspan="4">
+                		發票號碼：{{.invno}} <br>
+                		買　　方：{{.buyname}} <br>
+                		統一編號：{{.buyid}} <br>
+                		地　　址：{{.buyaddr}} <br>
+                	</td>
+                	<td></td>
+                </tr>
+		 	</table>
+	        <table id="dg" style="border: 1px solid; width: 700px" rules="all">
+	            <thead>
+	                <tr>
+	                    <th width="200">產品品名</th>
+	                    <th width="90">數量</th>
+	                    <th width="60">單價</th>
+	                    <th width="90">金額</th>
+	                    <th width="250">備註</th>
+	                </tr>
+	            </thead>
+	            <tbody>
+	            	<tr>
+	                    <td width="200">產品品名</td>
+	                    <td width="90">數量</td>
+	                    <td width="60">單價</td>
+	                    <td width="90">金額</td>
+	                    <td width="50">{{.datacontex}}</td>
+	                </tr>
+	            </tbody>
+	            <tfoot>
+					<tr>
+	                    <td colspan="3">銷售額合計</td>
+	                    <td>{{.SalesAmount}}</td>
+	                    <td>營業人蓋統一發票專用章</td>
+	                </tr>
+					<tr>
+	                	<td colspan="4">
+	                		<table style="border: 1px solid;width: 100%">
+	                			<tr>
+	                				<td>營業稅</td><td>應稅</td><td>V</td><td>零稅率</td><td></td><td>免稅</td><td></td><td>{{.TaxAmount}}</td>
+	                			</tr>
+	                			<tr>
+	                				<td colspan="7">總計</td><td>{{.TotalAmount}}</td>
+	                			</tr>
+	                			<tr>
+	                				<td colspan="2">總計新台幣</td><td colspan="6">{{.CTaxAmount}}</td>
+	                			</tr>
+	                			<tr>
+	                				<td colspan="2">(中文大寫)</td><td colspan="6"></td>
+	                			</tr>
+	                		</table>
+	                	</td>
+	                	<td>
+	                		賣　　方：{{.salename}} <br>
+	                		統一編號：{{.saleid}} <br>
+	                		地　　址：{{.saleaddr}} <br>
+	                	</td>
+	                </tr>
+	            </tfoot>
+	        </table>
+	    </div>
+	    <p>
+	    <a href="javascript:printdata()" class="easyui-linkbutton" iconcls="icon-print" style="width:90px">列印</a>
+        <a href="javascript:void(0)" class="easyui-linkbutton" iconcls="icon-cancel" onclick="javascript:$('#baddl').dialog('close')" style="width:90px">取消</a></p>
+	</div>
+    <script type="text/javascript">
+	    $.fn.datebox.defaults.formatter = function(date) {
+	        var y = date.getFullYear();
+	        var m = date.getMonth() + 1;
+	        var d = date.getDate();
+	        return y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
+	    };
+	    //
+	    $.fn.datebox.defaults.parser = function(s) {
+	        if (s) {
+	            var a = s.split('-');
+	            var d = new Date(parseInt(a[0]), parseInt(a[1]) - 1, parseInt(a[2]));
+	            return d;
+	            } else {
+	            return new Date();
+	        }
+	    };
+	    function Searchget() {
+	    	var stdate=$('#st').datebox('getValue');
+	    	var custom=$('#ct').textbox('getValue');
+	        $('#gridA0401').datagrid({ url: 'GetA0401'});
+	        $('#gridA0401').datagrid('reload',{InvoiceDate:stdate,Identifier:custom});
+	    }
+	    function Searchsend() {
+	    	var msg='';
+	        var rows=$('#gridA0401').datagrid('getSelections');
+	        for(var i=0;i<rows.length;i++){
+	        	if(msg !='') msg+=',';
+	        	msg +=rows[i].InvoiceNumber;
+	        }
+	        if(msg !=''){
+	        	$.messager.confirm({
+					title: '發票資料傳送',
+					msg: '傳送筆數['+rows.length+']確認傳送???',
+					fn: function(r){
+						if (r){
+							$.post('SendA0401',{msg:msg},function(result){
+								alert(result);
+							});
+						}
+					}
+				});
+	        }
+	    }
+	    function printdata(){
+		    $('#printlist').jqprint({
+			debug: false, 
+			importCSS: true, 
+			printContainer: true, 
+			operaSupport: false 
+			});
+		}
+	</script>
+</body>
+</html>

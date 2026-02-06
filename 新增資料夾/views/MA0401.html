@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html moznomarginboxes mozdisallowselectionprint>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <link rel="stylesheet" type="text/css" href="/js/jquery/themes/default/easyui.css">
+    <link rel="stylesheet" type="text/css" href="/js/jquery/themes/icon.css">
+    <link rel="stylesheet" type="text/css" href="/js/jquery/themes/color.css">
+    <script type="text/javascript" src="/js/jquery/jquery.min.js"></script>
+    <script type="text/javascript" src="/js/jquery/jquery.easyui.min.js"></script>
+    <script type="text/javascript" src="/js/jquery/datagrid-detailview.js"></script>
+    <script type="text/javascript" src="/js/jquery/jquery.jqprint-0.3.js"></script>
+    <title>B2B存證</title>
+    <style>
+		@media print {
+		    .footer,
+		    #non-printable {
+		        display: none !important;
+		    }
+		    #printable {
+		        display: block;
+		    }
+		}
+	</style>
+</head>
+<body>
+	<table id="gridA0401" class="easyui-datagrid" title="A0401 平台存證開立發票" method="get" rownumbers="true" fitcolums="true" toolbar="#toolA0401" style="height: 600px">
+		<thead>
+			<tr>
+				<th field="InvoiceState" formatter="lightcoge" width="40">狀態</th>
+				<th field="InvoiceNumber" width="100">發票號碼(詳細)</th>
+				<th field="InvoiceDate" width="90">發票日期</th>
+				<th field="Identifier" width="90">買方統編</th>
+				<th field="Name" width="180">買方名稱</th>
+				<th field="SalesAmount" width="90">銷貨金額</th>
+				<th field="TaxRate" width="90">稅率</th>
+				<th field="TaxAmount" width="90">稅額</th>
+				<th field="TotalAmount" width="90">發票金額</th>
+			</tr>
+		</thead>
+	</table>
+	<div id="toolA0401">
+		發票起始日：<input id="st" class="easyui-datebox">
+		~發票迄止日：<input id="ed" class="easyui-datebox">
+		客戶統編：<input id="ct" class="easyui-textbox">
+		<a href="javascript:Searchget()" class="easyui-linkbutton" iconcls="icon-search" plain="true">查詢</a>
+		<a href="javascript:Searchsend()" class="easyui-linkbutton" iconcls="icon-edit" plain="true">發票開立</a>
+		<a href="javascript:PDFsend()" class="easyui-linkbutton" iconcls="icon-print" plain="true">PDF</a>
+		<a href="javascript:Destroysend()" class="easyui-linkbutton" iconcls="icon-cut" plain="true">發票作廢</a>
+	</div>
+	<div id="baddl" class="easyui-dialog" style="width: 770px; height: 600px;" title="發票內容" closed="true" buttons="#badbt" closable="false">
+		<div id="printlist" style="font-size: 12px">
+	    </div>
+	    <p>
+	    <a href="javascript:printdata()" class="easyui-linkbutton" iconcls="icon-print" style="width:90px">列印</a>
+        <a href="javascript:void(0)" class="easyui-linkbutton" iconcls="icon-cancel" onclick="javascript:$('#baddl').dialog('close')" style="width:90px">取消</a>
+        <a href="javascript:Destroysend()" class="easyui-linkbutton" iconcls="icon-cut" plain="true">發票作廢</a></p>
+	</div>
+    <script type="text/javascript">
+    	var invid='';
+	    $.fn.datebox.defaults.formatter = function(date) {
+	        var y = date.getFullYear();
+	        var m = date.getMonth() + 1;
+	        var d = date.getDate();
+	        return y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
+	    };
+	    //
+	    $.fn.datebox.defaults.parser = function(s) {
+	        if (s) {
+	            var a = s.split('-');
+	            var d = new Date(parseInt(a[0]), parseInt(a[1]) - 1, parseInt(a[2]));
+	            return d;
+	            } else {
+	            return new Date();
+	        }
+	    };
+	    $('#gridA0401').datagrid({onClickCell:function(index,field,value){
+	    	if(field=='InvoiceNumber'){
+	    		PrintA0401(value);
+	    		 $('#baddl').dialog('open').dialog('setTitle', value);
+	    	}
+	    }});
+	    function Searchget() {
+	    	var stdate1=$('#st').datebox('getValue');
+	    	var stdate2=$('#ed').datebox('getValue');
+	    	var custom=$('#ct').textbox('getValue');
+	        $('#gridA0401').datagrid({ url: 'GetA0401'});
+	        $('#gridA0401').datagrid('reload',{InvoiceDate1:stdate1,InvoiceDate2:stdate2,Identifier:custom});
+	    }
+	    function Searchsend() {
+	    	var msg='';
+	        var rows=$('#gridA0401').datagrid('getSelections');
+	        for(var i=0;i<rows.length;i++){
+	        	if(rows[i].InvoiceState=='1' || rows[i].InvoiceState=='E'){
+		        	if(msg !='') msg+=',';
+		        	msg +=rows[i].InvoiceNumber;
+		        } else{
+		        	msg='';
+		        	alert('發票已傳送!!!!');
+		        	break;
+		        }
+	        }
+	        if(msg !=''){
+	        	$.messager.confirm({
+					title: '發票資料傳送',
+					msg: '傳送筆數['+rows.length+']確認傳送???',
+					fn: function(r){
+						if (r){
+							$.post('SendA0401',{msg:msg},function(result){
+								alert(result);
+							});
+						}
+					}
+				});
+	        }
+	    }
+	    function Destroysend() {
+	        var rows=$('#gridA0401').datagrid('getSelections');
+	        var counts=rows.length;
+	        if(counts>0){
+	        	if(counts>1) alert('發票作廢僅可選單一筆資料!!!');
+	        	else{
+	        		if(rows[0].InvoiceState!='1'){
+		        		var tmp=rows[0].InvoiceNumber;
+						$.messager.prompt(tmp,'作廢原因:', function(r){
+							if (r){
+		        				var invoiceid =tmp;
+		        				var cancelReason =r;
+		        				$.messager.confirm({
+									title: '發票作廢資料傳送',
+									msg: '發票作廢['+tmp+']確認傳送???',
+									fn: function(r1){
+										if (r1){
+											$.post('SendA0501',{invoiceid:invoiceid,cancelReason:cancelReason},function(result){
+												alert(result);
+											});
+										}
+									}
+								});
+		        			} else{
+		        				alert('輸入作廢原因!!!');
+		        			}
+						});
+		        	} else{
+		        		alert('發票未上傳無法作廢!!!.');
+		        	}
+	        	}
+	        }
+        	//alert($('#baddl').panel('options').title);
+        }
+
+	    function PDFsend() {
+	    	var msg='',row='';
+	        var rows=$('#gridA0401').datagrid('getSelections');
+	        if(rows){
+	        	var counts=0;
+	        	for(var i=0;i<rows.length;i++){
+	        		counts++;
+	        		if(row !=''){
+	        			row+=',';
+	        		}
+	        		row +=rows[i].InvoiceNumber;
+	        	}
+	        	$.messager.confirm({
+					title: '發票轉PDF檔',
+					msg: '傳送筆數['+counts+']確認傳送???',
+					fn: function(r){
+						if (r){
+							window.open('ExportPdf?invoid='+row);
+						}
+					}
+				});
+	        }
+	    }
+	    function PrintA0401(InvoiceNumber){
+	    	$.post('PrintA0401',{invoice:InvoiceNumber},function(data){
+	    		$('#printlist').html(data);
+	    	});
+	    }
+	    function printdata(){
+    		$('#printlist').jqprint({
+			debug: false,
+			importCSS: true,
+			printContainer: true,
+			operaSupport: false
+			});
+		}
+		function lightcoge(value,row,index){
+			return '<div><img src="/js/'+row.InvoiceState+'.png" alt=""></div>';
+		}
+	</script>
+</body>
+</html>

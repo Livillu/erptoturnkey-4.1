@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <link rel="stylesheet" type="text/css" href="/js/jquery/themes/default/easyui.css">
+    <link rel="stylesheet" type="text/css" href="/js/jquery/themes/icon.css">
+    <link rel="stylesheet" type="text/css" href="/js/jquery/themes/color.css">
+    <script type="text/javascript" src="./jquery.min.js"></script>
+    <script type="text/javascript" src="/js/jquery/jquery.easyui.min.js"></script>
+    <script type="text/javascript" src="/js/jquery/datagrid-detailview.js"></script>
+    <script type="text/javascript" src="/js/jquery/jquery-migrate-1.2.1.js"></script>
+    <script type="text/javascript" src="./jquery.jqprint-0.3.js"></script>
+    <title>B2B存證</title>
+</head>
+<body>
+<div id="print-area">
+<table>
+<tr>
+<td>test</td>
+<td>test</td>
+<td>test</td>
+<td>test</td>
+<td>test</td>
+</tr>
+<tr>
+<td>test</td>
+<td>test</td>
+<td>test</td>
+<td>test</td>
+<td>test</td>
+</tr>
+<tr>
+<td>test</td>
+<td>test</td>
+<td>test</td>
+<td>test</td>
+<td>test</td>
+</tr>
+<tr>
+<td>test</td>
+<td>test</td>
+<td>test</td>
+<td>test</td>
+<td>test</td>
+</tr>
+<tr>
+<td>test</td>
+<td>test</td>
+<td>test</td>
+<td>test</td>
+<td>test</td>
+</tr>
+</table>
+</div>
+<input type="button" onclick=" print()" value="列印">
+
+3、JavaScript程式碼：
+
+
+<script language="javascript">
+function print(){
+$("#print-area").jqprint({
+debug: false, 
+importCSS: true, 
+printContainer: true, 
+operaSupport: false 
+});
+}
+</script>
+</body>
+</html>
